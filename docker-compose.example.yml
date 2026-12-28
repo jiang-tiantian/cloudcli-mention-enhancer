@@ -1,7 +1,12 @@
-# Merge into the existing service, retaining its entrypoint and volumes.
+# Merge into your existing service. Keep its image, entrypoint, other mounts and environment.
+# Replace "cloudcli" with your service name. The entrypoint must forward command.
 services:
   cloudcli:
-    image: libzonda/claudecodeui-docker:latest
     volumes:
+      # HOST repository directory : CONTAINER destination : read-only
       - ./cloudcli-mention-enhancer:/opt/mention-enhancer:ro
+    # Use the container destination above. Append your full command if it differs from "cloudcli start".
     command: ["sh", "/opt/mention-enhancer/start.sh"]
+    # Optional for non-global npm installs. Set the package directory INSIDE the container.
+    # environment:
+    #   CLOUDCLI_ROOT: /app/node_modules/@cloudcli-ai/cloudcli

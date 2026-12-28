@@ -1,49 +1,109 @@
 # CloudCLI Mention Enhancer
 
-增强 CloudCLI 聊天框的 @ 文件引用，支持目录浏览、模糊搜索和分页。安装需要 Node.js、npm 以及 CloudCLI 安装目录的写权限，无第三方运行依赖。
+**English** · [简体中文](README.zh-CN.md)
 
-## 版本兼容性
+Browse directories and find files with fuzzy search directly in CloudCLI’s chat input. Type `@` to start. The enhancer patches the installed web UI and has no third-party runtime dependencies.
 
-| 增强插件 | 验证截止日期（UTC） | 已验证 CloudCLI | 构建 |
+## Compatibility
+
+| Enhancer | Verified through (UTC) | CloudCLI | Builds tested |
 | --- | --- | --- | --- |
-| [v1.0.0](releases/v1.0.0.md) | 2026-12-28 | 1.37.15 | 官方 npm 构建、Codex autoConnect 变体 |
+| [v1.0.0](releases/v1.0.0.md) | 2026-12-28 | 1.37.15 | Official npm build and Codex autoConnect variant |
 
-未验证版本默认显示警告并尝试安装。安装成功只表示文件检查通过，仍需在页面中确认交互。若只允许已验证构建，运行 `MENTION_STRICT=1 ./install.sh`，或在 Docker 服务环境变量中设置 `MENTION_STRICT=1`。严格模式不阻止卸载。
+You need Node.js and write access to the CloudCLI package. The installer uses npm for automatic discovery. Other builds receive a warning and an installation attempt by default. Set `MENTION_STRICT=1` to allow installation only on verified builds. Uninstallation still works in strict mode.
 
-安装器从页面识别入口文件，检查补丁位置及脚本语法。结构不兼容时不替换文件。替换或回读校验失败时，安装器会尝试恢复安装前的内容。断电、进程被强制终止、磁盘故障和浏览器运行异常无法保证自动恢复。页面异常时运行 `./uninstall.sh` 并刷新，使用自动安装的容器还需停用启动脚本。
+## Using mentions
 
-## 使用
+| Input or action | Result |
+| --- | --- |
+| `@` | Browse the current project root |
+| `@AGENTS` or `@agts` | Search by name, preferring exact matches and shallower paths |
+| `@src/` or `@src/demo` | List direct children or search recursively under `src/` |
+| ↑ / ↓ · Esc | Select a result or close the menu |
+| Tab or click a directory | Enter the directory, including names containing `@` |
+| Enter or Shift-click a directory | Insert its relative path with a trailing slash |
+| Click a file | Insert its relative path |
 
-输入 @ 浏览当前项目根目录，输入 @AGENTS 或 @agts 按名称搜索，精确匹配和较浅的同名项优先。每项仅显示一行完整的项目相对路径，目录以 `/` 结尾。上下键选择，Tab 或点击目录逐级浏览，Enter 或 Shift 点击可直接引用目录，点击文件插入路径，Esc 关闭。输入 `@src/` 列出直接子项，输入 `@src/demo` 可递归搜索该目录下各层级的文件和目录，目录路径先按大小写精确匹配，找不到时再忽略大小写。支持连续展开含 `@` 的目录。每页最多显示 100 个结果，点击「下一页」或「上一页」，也可用方向键选中翻页项后按 Enter 或 Tab。沿用原生行为，插入相对路径并去掉 @，目录末尾保留斜杠。引用目录不会自动上传目录内容。可见范围受 CloudCLI 文件树的过滤和深度限制。
+Directory paths match exact case first, then fall back to case-insensitive matching. Each page shows up to 100 results. Click 下一页 (next) or 上一页 (previous), or select the control and press Enter or Tab. Insertion removes `@`. Referencing a directory does not upload its contents. CloudCLI’s file tree filters and depth limits apply.
 
-## Docker 启动时自动安装
+## Docker Compose
 
-适用于 libzonda/claudecodeui-docker。将 docker-compose.example.yml 中的 volumes 挂载项和 command 合并到现有服务，保留镜像的 entrypoint、环境变量和原有挂载。将挂载源改成宿主机上的项目路径。只挂载可信代码，启动脚本会以容器服务用户身份运行。
+Use this setup if your image has `sh` and Node.js and its entrypoint runs the supplied command. The example assumes `cloudcli start` starts your service. Check your image’s current startup command before changing it. **No specific image, host directory or mounted workspace is required.**
 
-如果已有整个 /workspace 挂载，可以省略额外挂载，仅在服务下设置以下命令。
+### 1. Choose the paths
 
-    command: ["sh", "/workspace/cloudcli-mention-enhancer/start.sh"]
+On the Docker host, clone the repository next to your existing Compose file for the example below. If you already have a copy, use its actual directory.
 
-在宿主机运行 `docker compose up -d cloudcli`，再用 `docker compose logs cloudcli` 查看安装结果。按实际服务名调整命令。镜像完成可选更新后，start.sh 尝试安装补丁，然后执行 cloudcli start。如需自定义启动命令，在 start.sh 后追加完整命令及参数。
+```sh
+git clone https://github.com/jiang-tiantian/cloudcli-mention-enhancer.git
+docker compose config --services
+```
 
-重复启动不会重复修改。保留原件备份时，可直接升级或卸载已识别的初版补丁及上一版带摘要入口的补丁。安装后检测到额外的本地修改时会停止覆盖。安装失败时记录错误并继续启动原服务。自动更新到未知版本后，增强功能可能暂时不可用。要永久停用，移除新增的 command 和补丁挂载并重建容器。仅手动卸载会在下次启动时再次安装。
+Merge the following [example](docker-compose.example.yml) into the existing service. Keep its image, entrypoint, environment, ports and other mounts. Only mount trusted code. The script runs as the service user.
 
-## 手动部署
+```yaml
+services:
+  cloudcli:
+    volumes:
+      - ./cloudcli-mention-enhancer:/opt/mention-enhancer:ro
+    command: ["sh", "/opt/mention-enhancer/start.sh"]
+```
 
-在容器内进入本项目，运行 ./install.sh，然后刷新网页。若浏览器刚更新 Service Worker，可能需要再次刷新。运行 node manage.mjs check 检查状态，运行 ./uninstall.sh 恢复原文件。默认通过 npm root -g 定位，可设置 CLOUDCLI_ROOT 指向 CloudCLI 包目录。
+| Example | What to change |
+| --- | --- |
+| `cloudcli` | Use the service name printed by `docker compose config --services` throughout. |
+| `./cloudcli-mention-enhancer` | Host directory containing `start.sh` and the rest of this repository. For this single Compose file, the relative path starts in its directory. An absolute host path also works. |
+| `/opt/mention-enhancer` | Choose an unused directory inside the container. Use the same destination in `command` and all `exec` commands. |
+| `:ro` | Mount the enhancer read-only. The separate CloudCLI package must be writable. |
 
-安装器先检查原文件摘要，将原件备份到 CloudCLI 包根目录，然后更新聊天入口脚本、dist/index.html 和 dist/sw.js。页面通过带内容摘要的入口地址避开原版脚本的长期缓存，使用 import map 让延迟加载的模块共用同一入口。Service Worker 优先从网络加载入口脚本。升级 CloudCLI 前先卸载。
+For example, mounting `/srv/tools/mentions:/plugins/mentions:ro` means the command must use `/plugins/mentions/start.sh`. If the repository is already visible inside the container, skip the extra mount and use its existing **container** path.
 
-容器重建会丢失容器内补丁。若项目仍挂载于 /workspace，可在容器启动后执行下列命令，服务名按实际情况替换。
+If your service uses another startup command, append the entire original command and arguments after `start.sh`, one array element per argument. For example, if the old command was `["node", "/app/server.js"]`, use `["sh", "/opt/mention-enhancer/start.sh", "node", "/app/server.js"]`. If the entrypoint ignores or reinterprets commands, keep the original startup configuration and use manual installation below.
 
-    docker compose exec cloudcli sh /workspace/cloudcli-mention-enhancer/install.sh
+### 2. Locate CloudCLI
 
-## 验证
+By default the installer looks in `$(npm root -g)/@cloudcli-ai/cloudcli` **inside the container**. For local installations or a different npm prefix, merge the following into the service, replacing the example with the directory containing CloudCLI’s own `package.json` and `dist/`.
 
-运行 node --test 检查搜索、插入和启动回退。设置 TEST_CLOUDCLI_ROOT 为未安装本增强补丁的 CloudCLI 包目录后再运行测试，可在临时副本上验证重复安装、卸载及中途失败回滚。旧版迁移测试还需要本地 Git 历史包含初版提交 `456c236`。在聊天框中用 @、@AGENTS 和一个目录测试点击、Tab、Enter 和 Esc。安装器也会执行 node --check 校验修改后的脚本。
+```yaml
+environment:
+  CLOUDCLI_ROOT: /app/node_modules/@cloudcli-ai/cloudcli
+```
 
-文本框交互回归测试需要额外的测试依赖 jsdom 26、react 19 和 react-dom 19。将 NODE_PATH 指向这些依赖所在的 node_modules，设置 TEST_CLOUDCLI_ROOT 为可信的原版 CloudCLI 1.37.15 安装目录，并用 TEST_MENTION_DOM=1 node --test 验证连续点击、连续 Tab 和混合操作。部署补丁无需安装这些测试依赖。
+This setting locates the package only. If `cloudcli` is absent from the service user’s PATH, supply the actual startup command as described above. The installer expects `dist/index.html`, `dist/sw.js` and a matching `/assets/index-*.js` entry in the HTML. A different package layout may require changes to the patch.
 
-## 发布新版本
+### 3. Start and check
 
-每次发布新增 `releases/vX.Y.Z.md`，沿用 [v1.0.0 的说明格式](releases/v1.0.0.md)，记录验证截止日期、实际测试过的 CloudCLI 版本、构建、测试范围和恢复方法。同步更新上方兼容表及安装器中的已验证构建列表，保留历史记录。推送对应的 `vX.Y.Z` 标签后，GitHub Actions 会检查版本说明并创建 Release 草稿，维护者核对后再公开发布。
+Run on the host from the Compose project directory, substituting your service name and container paths.
+
+```sh
+docker compose up -d cloudcli
+docker compose logs cloudcli
+docker compose exec cloudcli node /opt/mention-enhancer/manage.mjs check
+```
+
+Once invoked, `start.sh` attempts installation and runs the service command even if installation fails. If Docker cannot find the script itself, the service cannot start through it. Check the mount and command first. Repeated starts are safe for the same build. Refresh the page and try `@`, Tab, Enter and Esc. A service worker update may require a second refresh.
+
+## Manual installation and recovery
+
+For a running container with the repository mounted, run these commands on the host as needed.
+
+```sh
+docker compose exec cloudcli sh /opt/mention-enhancer/install.sh
+docker compose exec cloudcli node /opt/mention-enhancer/manage.mjs check
+```
+
+To uninstall inside the container, run `docker compose exec cloudcli sh /opt/mention-enhancer/uninstall.sh`.
+
+Outside Docker, run `sh install.sh` from the repository on the machine running CloudCLI. Use `node manage.mjs check` to inspect the installation and `sh uninstall.sh` to restore the originals. For a custom package location, export `CLOUDCLI_ROOT` before all three commands.
+
+The installer checks patch locations and script syntax, backs up originals in the package root and updates the entry script, HTML and service worker. A versioned URL and import map keep lazy imports on the same entry. The worker fetches the entry from the network first. Recognized older patches can be upgraded or removed with their backups intact. Unexpected edits after installation block overwrites.
+
+If replacement or read-back verification fails, the installer attempts rollback. Power loss, forced termination, disk failures and browser-only errors may require manual recovery. Uninstall before upgrading CloudCLI. If the UI breaks, uninstall and refresh. To disable automatic installation permanently, restore the original command, remove the extra mount and recreate the container. Changes in the container’s writable layer disappear on recreation.
+
+## Tests
+
+Run `node --test` for search, insertion and startup fallback. Set `TEST_CLOUDCLI_ROOT` to a trusted, unpatched CloudCLI 1.37.15 package to test installation, removal and rollback on temporary copies. Migration tests use Git commit `456c236`. For DOM interactions, point `NODE_PATH` at a directory containing jsdom 26, react 19 and react-dom 19, then run `TEST_MENTION_DOM=1 node --test` with the package path still set.
+
+## Releases
+
+Add `releases/vX.Y.Z.md` following the [existing format](releases/v1.0.0.md). Record the verification date, tested versions and builds, test coverage and recovery steps. Update both compatibility tables and the verified build list. Pushing the corresponding version tag triggers a GitHub Actions workflow to prepare a release draft for review.
