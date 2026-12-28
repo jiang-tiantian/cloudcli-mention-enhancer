@@ -2,11 +2,24 @@
 
 [English](README.md) · **简体中文**
 
-在 CloudCLI 聊天框中输入 `@` 即可浏览目录、模糊搜索文件。增强脚本直接修改已安装的 CloudCLI 网页端，无第三方运行依赖。
+在 CloudCLI 聊天框里，输入 `@` 就能**逐层浏览项目目录、用几个字母查找文件，或直接引用整个目录的路径**。无需切换到文件树复制路径。
+
+例如，你记得用户资料组件在 `src/` 下面，却忘了它在哪一层。输入 **`@src/upf`** 就能找到 `src/components/UserProfile.tsx`。选中后按 Enter，完整的项目相对路径就会插入消息中。
+
+## 原生 @ 引用与插件对比
+
+| 场景 | CloudCLI 1.37.15 原生功能 | 安装插件后 |
+| --- | --- | --- |
+| 只输入 `@` | 从整个项目的文件列表中显示前 10 项 | 从根目录开始浏览，目录排在文件前面 |
+| 输入 `@src/` | 列出路径中包含 `src/` 的文件，混合不同层级 | 只显示该目录的直接子项，按 Tab 或点击目录继续深入 |
+| 只记得几个字母 | 文件名或路径必须包含连续输入的字符串 | 按顺序匹配不连续的字母，`@agts` 也能找到 `AGENTS.md` |
+| 想引用目录 | 只能选文件 | 选中目录按 Enter 或 Shift 点击，直接插入 `src/` |
+| 多个文件同名 | 按文件树遍历顺序显示 | 优先精确匹配，同名项中路径较浅的排在前面 |
+| 匹配项很多 | 最多显示 10 项 | 每页最多 100 项，可前后翻页 |
+
+**只想浏览时按 Tab，想插入目录路径时按 Enter。** 引用目录只插入路径，不会自动上传目录内容。
 
 本项目是为 CloudCLI UI (https://github.com/siteboon/claudecodeui) 独立维护的补丁，修改已安装的网页端，非 Siteboon 官方发行版。
-
-增强补丁采用 [AGPL-3.0-or-later](LICENSE)。CloudCLI UI 本身保留[上游许可及附加条款](https://github.com/siteboon/claudecodeui/blob/main/LICENSE)。
 
 ## 版本兼容性
 
@@ -14,7 +27,7 @@
 | --- | --- | --- | --- |
 | [v1.0.0](releases/v1.0.0.md) | 2026-12-28 | 1.37.15 | 官方 npm 构建、Codex autoConnect 变体 |
 
-安装需要 Node.js 和 CloudCLI 包目录的写权限。自动定位包目录需要 npm。遇到未验证构建时，默认提示后尝试安装。设置环境变量 `MENTION_STRICT=1` 可仅允许安装到已验证构建，严格模式下仍可卸载。
+插件无第三方运行依赖。安装需要 Node.js 和 CloudCLI 包目录的写权限。自动定位包目录需要 npm。遇到未验证构建时，默认提示后尝试安装。设置环境变量 `MENTION_STRICT=1` 可仅允许安装到已验证构建，严格模式下仍可卸载。
 
 ## 使用
 
@@ -28,7 +41,7 @@
 | Enter 或 Shift 点击目录 | 插入目录相对路径，末尾保留斜杠 |
 | 点击文件 | 插入文件相对路径 |
 
-目录路径先按大小写精确匹配，找不到时再忽略大小写。每页最多显示 100 个结果，点击「下一页」或「上一页」，也可用方向键选中翻页项后按 Enter 或 Tab。插入时去掉 `@`。引用目录不会自动上传目录内容。可见范围受 CloudCLI 文件树的过滤和深度限制。
+目录路径先按大小写精确匹配，找不到时再忽略大小写。每页最多显示 100 个结果，点击「下一页」或「上一页」，也可用方向键选中翻页项后按 Enter 或 Tab。插入时去掉 `@`。可见范围受 CloudCLI 文件树的过滤和深度限制。
 
 ## Docker Compose 部署
 
@@ -111,3 +124,7 @@ docker compose exec cloudcli node /opt/mention-enhancer/manage.mjs check
 ## 发布新版本
 
 每次发布新增 `releases/vX.Y.Z.md`，沿用[现有说明格式](releases/v1.0.0.md)，记录验证截止日期、实际测试过的 CloudCLI 版本、构建、测试范围和恢复方法。同步更新两份兼容表及安装器中的已验证构建列表。推送对应版本标签后，GitHub Actions 会准备 Release 草稿，供维护者核对。
+
+## 项目与许可
+
+增强补丁采用 [AGPL-3.0-or-later](LICENSE)。CloudCLI UI 本身保留[上游许可及附加条款](https://github.com/siteboon/claudecodeui/blob/main/LICENSE)。

@@ -2,11 +2,24 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Browse directories and find files with fuzzy search directly in CloudCLI’s chat input. Type `@` to start. The enhancer patches the installed web UI and has no third-party runtime dependencies.
+Type `@` in CloudCLI chat to **browse folders, find a file from a few letters, or insert a directory path** without switching to the file tree.
+
+Suppose you remember that the user profile component lives somewhere under `src/`. Type **`@src/upf`** to find `src/components/UserProfile.tsx`, then select it and press Enter to insert the project-relative path.
+
+## Built-in @ mentions vs. the enhancer
+
+| Task | CloudCLI 1.37.15 | With the enhancer |
+| --- | --- | --- |
+| Type `@` | See the first 10 files from across the project | Browse the project root, directories first |
+| Type `@src/` | See files whose paths contain `src/` at any depth | See only immediate children. Press Tab or click a directory to go deeper |
+| Search from a few letters | The file name or path must contain the exact sequence | Match letters in order with gaps, so `@agts` finds `AGENTS.md` |
+| Reference a directory | Only files are selectable | Press Enter or Shift-click a directory to insert a path such as `src/` |
+| Choose between identical names | Results follow file tree order | Exact matches come first, with shallower paths first for identical names |
+| Browse many matches | Up to 10 results | Up to 100 results per page, with next and previous controls |
+
+**Press Tab to browse a directory or Enter to insert its path.** Inserting a directory path does not upload its contents.
 
 This is an independently maintained patch for CloudCLI UI (https://github.com/siteboon/claudecodeui). It modifies the installed web UI and is not an official Siteboon release.
-
-The enhancer is licensed under [AGPL-3.0-or-later](LICENSE). CloudCLI UI retains its [upstream license and additional terms](https://github.com/siteboon/claudecodeui/blob/main/LICENSE).
 
 ## Compatibility
 
@@ -14,7 +27,7 @@ The enhancer is licensed under [AGPL-3.0-or-later](LICENSE). CloudCLI UI retains
 | --- | --- | --- | --- |
 | [v1.0.0](releases/v1.0.0.md) | 2026-12-28 | 1.37.15 | Official npm build and Codex autoConnect variant |
 
-You need Node.js and write access to the CloudCLI package. The installer uses npm for automatic discovery. Other builds receive a warning and an installation attempt by default. Set `MENTION_STRICT=1` to allow installation only on verified builds. Uninstallation still works in strict mode.
+The enhancer has no third-party runtime dependencies. You need Node.js and write access to the CloudCLI package. The installer uses npm for automatic discovery. Other builds receive a warning and an installation attempt by default. Set `MENTION_STRICT=1` to allow installation only on verified builds. Uninstallation still works in strict mode.
 
 ## Using mentions
 
@@ -28,7 +41,7 @@ You need Node.js and write access to the CloudCLI package. The installer uses np
 | Enter or Shift-click a directory | Insert its relative path with a trailing slash |
 | Click a file | Insert its relative path |
 
-Directory paths match exact case first, then fall back to case-insensitive matching. Each page shows up to 100 results. Click 下一页 (next) or 上一页 (previous), or select the control and press Enter or Tab. Insertion removes `@`. Referencing a directory does not upload its contents. CloudCLI’s file tree filters and depth limits apply.
+Directory paths match exact case first, then fall back to case-insensitive matching. Each page shows up to 100 results. Click 下一页 (next) or 上一页 (previous), or select the control and press Enter or Tab. Insertion removes `@`. CloudCLI’s file tree filters and depth limits apply.
 
 ## Docker Compose
 
@@ -111,3 +124,7 @@ Run `node --test` for search, insertion and startup fallback. Set `TEST_CLOUDCLI
 ## Releases
 
 Add `releases/vX.Y.Z.md` following the [existing format](releases/v1.0.0.md). Record the verification date, tested versions and builds, test coverage and recovery steps. Update both compatibility tables and the verified build list. Pushing the corresponding version tag triggers a GitHub Actions workflow to prepare a release draft for review.
+
+## Project and license
+
+The enhancer is licensed under [AGPL-3.0-or-later](LICENSE). CloudCLI UI retains its [upstream license and additional terms](https://github.com/siteboon/claudecodeui/blob/main/LICENSE).
