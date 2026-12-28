@@ -4,6 +4,10 @@
 
 Browse directories and find files with fuzzy search directly in CloudCLI’s chat input. Type `@` to start. The enhancer patches the installed web UI and has no third-party runtime dependencies.
 
+This is an independently maintained patch for CloudCLI UI (https://github.com/siteboon/claudecodeui). It modifies the installed web UI and is not an official Siteboon release.
+
+The enhancer is licensed under [AGPL-3.0-or-later](LICENSE). CloudCLI UI retains its [upstream license and additional terms](https://github.com/siteboon/claudecodeui/blob/main/LICENSE).
+
 ## Compatibility
 
 | Enhancer | Verified through (UTC) | CloudCLI | Builds tested |

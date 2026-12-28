@@ -4,6 +4,10 @@
 
 在 CloudCLI 聊天框中输入 `@` 即可浏览目录、模糊搜索文件。增强脚本直接修改已安装的 CloudCLI 网页端，无第三方运行依赖。
 
+本项目是为 CloudCLI UI (https://github.com/siteboon/claudecodeui) 独立维护的补丁，修改已安装的网页端，非 Siteboon 官方发行版。
+
+增强补丁采用 [AGPL-3.0-or-later](LICENSE)。CloudCLI UI 本身保留[上游许可及附加条款](https://github.com/siteboon/claudecodeui/blob/main/LICENSE)。
+
 ## 版本兼容性
 
 | 增强插件 | 验证截止日期（UTC） | 已验证 CloudCLI | 构建 |
