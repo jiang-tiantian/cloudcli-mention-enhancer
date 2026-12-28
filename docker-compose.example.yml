@@ -1,0 +1,7 @@
+# Merge into the existing service, retaining its entrypoint and volumes.
+services:
+  cloudcli:
+    image: libzonda/claudecodeui-docker:latest
+    volumes:
+      - ./cloudcli-mention-enhancer:/opt/mention-enhancer:ro
+    command: ["sh", "/opt/mention-enhancer/start.sh"]
