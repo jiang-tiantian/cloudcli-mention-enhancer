@@ -25,6 +25,7 @@
 
 | 增强插件 | 验证截止日期（UTC） | 已验证 CloudCLI | 构建 |
 | --- | --- | --- | --- |
+| [v1.0.1](releases/v1.0.1.md) | 2026-12-29 | 1.37.15 | 官方 npm 构建、Codex autoConnect 变体 |
 | [v1.0.0](releases/v1.0.0.md) | 2026-12-28 | 1.37.15 | 官方 npm 构建、Codex autoConnect 变体 |
 
 插件无第三方运行依赖。安装需要 Node.js 和 CloudCLI 包目录的写权限。自动定位包目录需要 npm。遇到未验证构建时，默认提示后尝试安装。设置环境变量 `MENTION_STRICT=1` 可仅允许安装到已验证构建，严格模式下仍可卸载。

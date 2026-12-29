@@ -25,6 +25,7 @@ This is an independently maintained patch for CloudCLI UI (https://github.com/si
 
 | Enhancer | Verified through (UTC) | CloudCLI | Builds tested |
 | --- | --- | --- | --- |
+| [v1.0.1](releases/v1.0.1.md) | 2026-12-29 | 1.37.15 | Official npm build and Codex autoConnect variant |
 | [v1.0.0](releases/v1.0.0.md) | 2026-12-28 | 1.37.15 | Official npm build and Codex autoConnect variant |
 
 The enhancer has no third-party runtime dependencies. You need Node.js and write access to the CloudCLI package. The installer uses npm for automatic discovery. Other builds receive a warning and an installation attempt by default. Set `MENTION_STRICT=1` to allow installation only on verified builds. Uninstallation still works in strict mode.
