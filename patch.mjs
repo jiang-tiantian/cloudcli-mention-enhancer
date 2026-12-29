@@ -22,7 +22,7 @@ export function patch(source) {
     if(/[\\n\\r\\t]/.test(N)||N.endsWith(" ")){m(!1);v(-1);return}
     const U=mentionSearch(o,N);
     if(N.includes(" ")&&!U.length){m(!1);v(-1);return}
-    v(M);m(!0);g(-1);`)
+    v(M);m(!0);g(U.length?0:-1);`)
   // React can dispatch select with the old cursor after Tab or a focus change.
   replace('k=f.useRef(null),S=f.useCallback(async P=>{k.current?.abort()',
     'browseAnchor=f.useRef(null),pendingCursor=f.useRef(null),k=f.useRef(null),S=f.useCallback(async P=>{k.current?.abort()')
@@ -31,7 +31,8 @@ export function patch(source) {
   section('T=f.useCallback(P=>{const M=t.slice(0,y)', 'r.current&&requestAnimationFrame(()=>{r.current&&(r.current.setSelectionRange(z,z)', `
     T=f.useCallback((P,browse=false)=>{
     if(P.pages){
-      u(mentionSearch(o,t.slice(y+1,b),P.pages));g(-1);
+      const page=mentionSearch(o,t.slice(y+1,b),P.pages);
+      u(page);g(page.length?0:-1);
       r.current?.focus();
       return
     }

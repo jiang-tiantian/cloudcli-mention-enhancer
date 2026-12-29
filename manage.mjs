@@ -27,14 +27,16 @@ const hash = data => createHash('sha256').update(data).digest('hex')
 const supported = new Map([
   ['5887249a7c9117911e4f998a4373f8b305cbebd8e9dabe9bcfd96f32e1faf666', [
     'd13334f357ab78be80194ba3a2a55c0095e0c86dc79c52f624684b1e813f36f3',
-    'eb22cdd58259249d76246942916f650f54da3b787874ccf483b7514065ba2d12'
+    'eb22cdd58259249d76246942916f650f54da3b787874ccf483b7514065ba2d12',
+    'f46f8e5f5137683b37b4f8928b93009fcb12da06b57ff8e354df0312f8cf98ba'
   ]],
   ['e752a7288b73315bbedca60f58e2f55daa505e2d9e85d734f9b0fb8d2fa5dbf7', [
     '52d200a1c5dc64cfad9b2fe086ed52e7dde7902db538abea0e3a21d56fc7deea',
-    '5d6249c25c86ad4d84fcb3112101045a7724c501c602404897c91c177a9c6979'
+    '5d6249c25c86ad4d84fcb3112101045a7724c501c602404897c91c177a9c6979',
+    'deda8c3bbb4c5a910107e98630a67f8fdb674652745dd20cdd420e81dc112265'
   ]]
 ])
-// Legacy digests correspond to the initial and versioned builds respectively.
+// Only the initial build (index 0) lacked a versioned HTML entry.
 const legacy = supported.get(hash(original)) ?? []
 const worker = join(root,'dist/sw.js')
 const workerBackup = join(root,'.mention-worker-original')
@@ -72,10 +74,10 @@ function versionedHtml(digest) {
     '</script>\n    ' + tag.replace(url,versioned))
 }
 const enhancedHtml = versionedHtml(hash(enhanced))
-const oldHtml = legacy[1] && versionedHtml(legacy[1])
-if (![originalHtml,enhancedHtml,oldHtml].includes(currentHtml)) throw Error('HTML modified')
+const oldHtml = legacy.slice(1).map(versionedHtml)
+if (![originalHtml,enhancedHtml,...oldHtml].includes(currentHtml)) throw Error('HTML modified')
 if (mode === 'check') {
-  if (outdated || currentHtml === oldHtml) throw Error('Outdated patch. Run install again.')
+  if (outdated || oldHtml.includes(currentHtml)) throw Error('Outdated patch. Run install again.')
   if (current === enhanced && currentHtml !== enhancedHtml) throw Error('Missing versioned entry URL. Run install again.')
   if ((current === enhanced) !== (currentWorker === enhancedWorker) || (current === enhanced) !== (currentHtml === enhancedHtml)) throw Error('Incomplete installation')
   console.log(current === enhanced ? 'installed' : 'original')

@@ -36,7 +36,7 @@ The enhancer has no third-party runtime dependencies. You need Node.js and write
 | `@` | Browse the current project root |
 | `@AGENTS` or `@agts` | Search by name, preferring exact matches and shallower paths |
 | `@src/` or `@src/demo` | List direct children or search recursively under `src/` |
-| ↑ / ↓ · Esc | Select a result or close the menu |
+| ↑ / ↓ · Esc | The first result is highlighted by default. Use the arrows to change selection or Esc to close |
 | Tab or click a directory | Enter the directory, including names containing `@` |
 | Enter or Shift-click a directory | Insert its relative path with a trailing slash |
 | Click a file | Insert its relative path |
